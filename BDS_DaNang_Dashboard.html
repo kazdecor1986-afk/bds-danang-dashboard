@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BDS Da Nang - Theo doi gia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+:root{--bg:#0f1117;--bg2:#161b27;--bg3:#1e2535;--bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.14);--t1:#f0f2f8;--t2:#8b92a8;--t3:#555d74;--ac:#4f8ef7;--gn:#2dd4a0;--am:#f0a843;--rd:#f05c5c;--pk:#f07ab0;--pu:#7c5cfc;--cy:#5acfe8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:'Be Vietnam Pro',sans-serif;font-size:14px;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:10px}
+.logo{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ac);white-space:nowrap}
+.logo span{color:var(--t3);font-weight:400}
+.tbr{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;letter-spacing:.03em;white-space:nowrap;border:none;font-family:inherit;cursor:pointer}
+.t-date{background:rgba(79,142,247,.12);color:var(--ac)}
+.t-snap{background:rgba(45,212,160,.12);color:var(--gn)}
+.t-snap:hover{background:rgba(45,212,160,.22)}
+.t-exp{background:rgba(240,168,67,.12);color:var(--am)}
+.t-exp:hover{background:rgba(240,168,67,.22)}
+.btn-add{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.btn-add:hover{opacity:.85}
+.ctn{max-width:1440px;margin:0 auto;padding:20px 24px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.sc{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.sl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.sv{font-size:22px;font-weight:700;line-height:1}
+.ss{font-size:10px;color:var(--t3);margin-top:3px}
+.sd{font-size:11px;font-weight:600;margin-top:5px}
+.dup{color:var(--rd)}.ddn{color:var(--gn)}.deq{color:var(--t3)}
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.sec::after{content:'';flex:1;height:1px;background:var(--bd)}
+.panel{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.ph{padding:13px 18px 11px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pt{font-size:13px;font-weight:600}
+.ps{font-size:11px;color:var(--t3);margin-top:2px}
+.pb{padding:15px 18px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:10px;padding:13px 18px}
+.dc{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:12px 15px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.dc:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.dcn{font-size:12px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.dcd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dcc{position:absolute;top:10px;right:12px;font-size:10px;color:var(--t3);font-family:'Space Mono',monospace}
+.dcst{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dcsl{font-size:9px;color:var(--t3);margin-bottom:1px;text-transform:uppercase;letter-spacing:.04em}
+.dcsv{font-size:13px;font-weight:600}
+.dcsd{font-size:10px;font-weight:600;margin-top:1px}
+.gc2{display:grid;grid-template-columns:2fr 1fr;gap:13px;margin-bottom:14px}
+.cb{position:relative;height:210px}
+.ctabs{display:flex;gap:4px}
+.ctab{background:var(--bg3);border:1px solid var(--bd);border-radius:6px;color:var(--t2);font-family:inherit;font-size:11px;font-weight:600;padding:4px 10px;cursor:pointer;transition:all .15s}
+.ctab.active{background:rgba(79,142,247,.15);border-color:var(--ac);color:var(--ac)}
+.stbl{width:100%;border-collapse:collapse;font-size:12px}
+.stbl th{text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);padding:8px 10px;border-bottom:1px solid var(--bd)}
+.stbl td{padding:7px 10px;border-bottom:1px solid var(--bd);font-family:'Space Mono',monospace;font-size:11px}
+.stbl tr:hover td{background:rgba(255,255,255,.02)}
+.filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{background:var(--bg3);border:1px solid var(--bd2);border-radius:7px;color:var(--t1);font-family:inherit;font-size:12px;padding:5px 9px;outline:none;height:28px}
+select:focus,input[type=text]:focus{border-color:var(--ac)}
+input[type=text]{width:155px}
+.tw{overflow-x:auto}
+table.mt{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+table.mt thead th{text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+table.mt tbody tr:hover{background:rgba(255,255,255,.025)}
+table.mt tbody td{padding:8px 10px;border-bottom:1px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.bDN{background:rgba(45,212,160,.12);color:#2dd4a0}
+.bNP{background:rgba(124,92,252,.15);color:#a78bfa}
+.bMT{background:rgba(240,168,67,.12);color:#f0a843}
+.bBT{background:rgba(240,122,176,.12);color:#f07ab0}
+.pv{font-family:'Space Mono',monospace;font-size:11px;font-weight:700}
+.ntag{display:inline-block;background:rgba(240,168,67,.15);color:var(--am);font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:3px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-start;justify-content:center;padding-top:50px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--bd2);border-radius:16px;padding:22px;width:100%;max-width:520px}
+.modal h3{font-size:14px;font-weight:600;margin-bottom:14px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg .f{display:flex;flex-direction:column;gap:4px}
+.fg .f.full{grid-column:1/-1}
+.fg .f label{font-size:11px;color:var(--t2)}
+.fg .f input,.fg .f select,.fg .f textarea{background:var(--bg3);border:1px solid var(--bd2);border-radius:7px;color:var(--t1);font-family:inherit;font-size:12px;padding:7px 9px;outline:none;height:auto;width:100%}
+.fg .f textarea{resize:vertical;min-height:56px}
+.fa{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+.btnc{background:var(--bg3);border:1px solid var(--bd2);border-radius:7px;color:var(--t2);font-family:inherit;font-size:12px;padding:6px 13px;cursor:pointer}
+.btns{background:var(--ac);border:none;border-radius:7px;color:#fff;font-family:inherit;font-size:12px;font-weight:600;padding:6px 13px;cursor:pointer}
+.empty{text-align:center;padding:26px;color:var(--t3);font-size:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg2);border:1px solid var(--bd2);border-radius:10px;padding:11px 17px;font-size:13px;color:var(--t1);z-index:999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:768px){.gc2{grid-template-columns:1fr}.ctn{padding:14px}.topbar{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">BDS DA NANG <span>/ theo doi thi truong</span></div>
+  <div class="tbr">
+    <span class="tag t-date" id="todayTag"></span>
+    <button class="tag t-snap" onclick="takeSnap()">Chot gia hom nay</button>
+    <button class="tag t-exp" onclick="exportHTML()">Luu file</button>
+    <button class="btn-add" onclick="openModal()">+ Them tin</button>
+  </div>
+</div>
+<div class="ctn">
+  <div class="sgrid" id="sgrid"></div>
+  <div class="sec">Bien dong gia theo khu vuc</div>
+  <div class="panel">
+    <div class="ph">
+      <div><div class="pt">So sanh gia/m2 theo quan huyen</div><div class="ps" id="cmpSub">Nhan Chot gia hom nay de tao moc dau tien</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="ctabs">
+          <button class="ctab active" id="dcTabDat" onclick="setDcTab('dat')">Dat nen</button>
+          <button class="ctab" id="dcTabNha" onclick="setDcTab('nha')">Nha / MT / BT</button>
+        </div>
+        <div style="width:1px;height:20px;background:var(--bd2)"></div>
+        <div class="ctabs">
+          <button class="ctab active" onclick="setCmp('first')" id="tab-first">vs Dau ky</button>
+          <button class="ctab" onclick="setCmp('week')" id="tab-week">vs Tuan truoc</button>
+          <button class="ctab" onclick="setCmp('month')" id="tab-month">vs Thang truoc</button>
+        </div>
+      </div>
+    </div>
+    <div id="dgrid" style="padding:0"></div>
+  </div>
+  <div class="gc2">
+    <div class="panel">
+      <div class="ph">
+        <div><div class="pt">Xu huong gia theo thoi gian</div><div class="ps" id="chartSub">Gia/m2 TB (trieu) - moi phien nhap tin</div></div>
+        <select id="chartM" onchange="updateLine()">
+          <option value="don">Gia/m2 (tr)</option>
+          <option value="gia">Gia tong (ty)</option>
+        </select>
+      </div>
+      <div class="pb"><div class="cb"><canvas id="lineChart"></canvas></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pt">Phan bo loai BDS</div></div>
+      <div class="pb"><div class="cb"><canvas id="pieChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div><div class="pt">Lich su snapshot gia (tr/m2)</div><div class="ps">Moi lan Chot gia = 1 dong - so sanh mui ten tang/giam so voi phien truoc</div></div></div>
+    <div style="overflow-x:auto;padding:0 2px">
+      <table class="stbl" id="snapTbl">
+        <thead><tr>
+          <th>Ngay chot</th><th>Hai Chau</th><th>Son Tra</th><th>Ngu Hanh Son</th>
+          <th>Cam Le</th><th>Lien Chieu</th><th>Thanh Khe</th><th>Hoa Vang</th><th>TB toan TP</th>
+        </tr></thead>
+        <tbody id="snapBody"></tbody>
+      </table>
+      <div id="snapEmpty" class="empty">Chua co snapshot - nhan Chot gia hom nay de bat dau theo doi bien dong gia</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph">
+      <div><div class="pt">Danh sach tin dang</div><div class="ps" id="tblCount"></div></div>
+      <div class="filters">
+        <input type="text" id="sq" placeholder="Tim..." oninput="renderTbl()">
+        <select id="fkv" onchange="renderTbl()">
+          <option value="">Tat ca khu vuc</option>
+          <option value="HC">Hai Chau</option><option value="ST">Son Tra</option>
+          <option value="NHS">Ngu Hanh Son</option><option value="CL">Cam Le</option>
+          <option value="HX">Hoa Xuan</option>
+          <option value="LC">Lien Chieu</option>
+          <option value="TQ">Tam Ky</option>
+          <option value="HA">Hoi An</option><option value="TK">Thanh Khe</option>
+          <option value="HV">Hoa Vang</option>
+        </select>
+        <select id="flo" onchange="renderTbl()">
+          <option value="">Tat ca loai</option>
+          <option value="DN">Dat nen</option><option value="NP">Nha pho</option>
+          <option value="MT">Mat tien</option><option value="BT">Biet thu</option>
+        </select>
+        <select id="fdt" onchange="renderTbl()"><option value="">Tat ca ngay</option></select>
+        <select id="fsrt" onchange="renderTbl()">
+          <option value="date_desc">Moi nhat</option>
+          <option value="gia_asc">Gia tang dan</option>
+          <option value="gia_desc">Gia giam dan</option>
+          <option value="don_asc">Gia/m2 tang</option>
+        </select>
+      </div>
+    </div>
+    <div class="tw">
+      <table class="mt">
+        <thead><tr>
+          <th style="width:30px">#</th><th style="width:90px">Khu vuc</th><th style="width:72px">Loai</th>
+          <th style="width:190px">Vi tri</th><th style="width:56px">DT m2</th>
+          <th style="width:82px">Gia (ty)</th><th style="width:82px">Gia/m2(tr)</th>
+          <th style="width:80px">Ngay dang</th><th>Ghi chu</th><th style="width:26px"></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="emptyMsg" class="empty" style="display:none">Khong tim thay tin nao</div>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>Them tin BDS moi</h3>
+    <div class="fg">
+      <div class="f"><label>Loai BDS</label>
+        <select id="mlo"><option value="DN">Dat nen</option><option value="NP">Nha pho</option><option value="MT">Mat tien</option><option value="BT">Biet thu</option></select></div>
+      <div class="f"><label>Khu vuc</label>
+        <select id="mkv"><option value="HC">Hai Chau</option><option value="ST">Son Tra</option><option value="NHS">Ngu Hanh Son</option><option value="CL">Cam Le</option><option value="HX">Hoa Xuan</option><option value="LC">Lien Chieu</option><option value="TQ">Tam Ky</option><option value="HA">Hoi An</option><option value="TK">Thanh Khe</option><option value="HV">Hoa Vang</option></select></div>
+      <div class="f full"><label>Vi tri / Dia chi</label><input type="text" id="mvt" placeholder="Ten duong khu phuong..."></div>
+      <div class="f"><label>Dien tich (m2)</label><input type="number" step="0.1" id="mdt" placeholder="100"></div>
+      <div class="f"><label>Gia (ty)</label><input type="number" step="0.01" id="mgia" placeholder="3.5"></div>
+      <div class="f"><label>Lien he</label><input type="text" id="mlh" placeholder="Ten / SDT"></div>
+      <div class="f"><label>Ngay dang</label><input type="date" id="mngay"></div>
+      <div class="f full"><label>Ghi chu</label><textarea id="mgc" placeholder="Huong phap ly dac diem..."></textarea></div>
+    </div>
+    <div class="fa"><button class="btnc" onclick="closeModal()">Huy</button><button class="btns" onclick="saveRow()">Luu tin</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======== DATA (ASCII-safe) ======== */
+var snapshots = [];
+var uid = 141;
+var activeKV = '';
+var cmpMode = 'first';
+
+var RAW = [
+ [1,'25/05/2026','HV','TDC Le Son - Hoa Tien','DN',164.5,2.90,17.6,'','Huong Tay - phap ly chuan - co TL nhe'],
+ [2,'25/05/2026','HV','TDC Hoa Ninh 2 - Xa Ba Na','DN',240,4.20,17.5,'','2 lo lien ke 10x24m - duong 7m5'],
+ [3,'25/05/2026','HV','Giap Hoa Khuong - thon Dong Phu','DN',94,1.00,10.6,'','2 lo - full tho cu - duong BT 5m'],
+ [4,'25/05/2026','HV','Hoa Ninh','DN',250,1.65,6.6,'','Dat nha vuon 250m2 - cach DT602 200m'],
+ [5,'25/05/2026','HV','TDC nha vuon Hoa Ninh','DN',100,1.60,16.0,'','Duong 5m5 - gan Ba Na Hills - chinh chu'],
+ [6,'25/05/2026','NHS','Gan cho Dien Ngoc - gan KDT FPT','DN',147,3.60,24.5,'','6x24.5m - mat tien duong 40m - so do san'],
+ [7,'14/05/2026','NHS','KDT Tay Nam lang da Non Nuoc','DN',90,4.15,46.1,'','Lo B2-33 - dat o do thi - chua qua dau tu'],
+ [8,'25/05/2026','HX','Duong Hoi Kieng 19 - Nam Hoa Xuan','NP',105,7.90,75.2,'','Nha 3 tang 5x21m - 3PN 3WC - full noi that'],
+ [9,'25/05/2026','CL','Hoa An - Cam Le','NP',60.6,null,null,'','Nha cap 4 - to 48 thua 183 - chua ro gia'],
+ [10,'25/05/2026','HX','Duong Thanh Luong 32 - Nam Hoa Xuan','DN',100,5.85,58.5,'','B1.118 lo 9X - 5x20m - huong Tay Bac - co TL'],
+ [11,'25/05/2026','HV','Mat tien duong nhua 14G Hoa Vang','DN',null,null,null,'','Gia 1.4xx trieu - chi tiet an'],
+ [12,'25/05/2026','HX','Hoi Kieng 18 - Nam Hoa Xuan','DN',105,5.35,50.9,'','Sat toa can ho Sun - duong 7.5m - co TL'],
+ [13,'25/05/2026','LC','Kiet 64 Ngo Chan Luu','DN',68,3.25,47.8,'','Ngang 4m7 - kiet o to - HH 1%'],
+ [14,'25/05/2026','LC','Kiet 97 Nguyen Luong Bang','DN',90,3.80,42.2,'','4.75x5.2m - huong Tay Bac - duong nhua 5m'],
+ [15,'26/05/2026','LC','Xuan Thieu 8 - Gan Bien','NP',80,4.15,51.9,'0938719507','Nha cap 4 gac lung - cach bien 100m - cho thue 5tr/th'],
+ [16,'26/05/2026','LC','Duong Hoa Phu 2 - sat KDT Kim Long','DN',80,5.0,62.5,'0938719507','5x16m - duong 5m5 - huong Tay Nam'],
+ [17,'26/05/2026','LC','164 Nguyen Chanh - Thong Tran Dinh Tri','NP',null,4.0,null,'0938719507','Nha 3 tang 3 me - 2 mat kiet o to - 3PN 3WC'],
+ [18,'26/05/2026','HC','MT Binh An 7 - Hoa Cuong Bac','MT',70,8.85,126.4,'0938719507','Nha 3 tang 5m20 - 4PN 4WC - duong 7m5'],
+ [19,'26/05/2026','HV','Gan truc nhua 409 - cach Ha Dong 150m','DN',280,2.0,7.1,'0906449901','Ngang 10m - duong o to - gan cho Le Trach 300m'],
+ [20,'26/05/2026','HC','400 Dien Bien Phu','BT',70,12.5,178.6,'0938719507','Villa 3 tang 2MT - 5x14m - huong Dong Nam - full noi that'],
+ [21,'26/05/2026','LC','Du an Golden Hills - duong 10m5','DN',null,3.15,null,'0766136879','2 lo so do - ha tang hoan thien'],
+ [22,'26/05/2026','NHS','Dien Nam Trung - gan duong Vo Nhu Hung','DN',130,2.0,15.4,'0906449901','5x26m - duong BT 3.5m - gan FPT Hoi An'],
+ [23,'26/05/2026','HX','Nguyen Sac Kim - Hoa Xuan','DN',96.3,5.70,59.2,'0356008526','Huong Tay Nam - duong 7.5m - gan Aeon Mall'],
+ [24,'26/05/2026','LC','Sat Tra Na 2','NP',114,3.0,26.3,'0938719507','Nha 2 tang - 5m ngang - 3PN 2WC - duong 5m'],
+ [25,'26/05/2026','HV','Yen Ne - Hoa Tien','DN',90,1.38,15.3,'0935059038','Sach dep - khong lut - khong tam linh - dan cu kin'],
+ [26,'26/05/2026','LC','Mat tien Dong Ke - gan Lac Long Quan','MT',140,6.35,45.4,'0913867094','Gan UBND Lien Chieu cho Hoa Khanh DH Bach Khoa'],
+ [27,'26/05/2026','NHS','Khu Ba Tung - Ngu Hanh Son','DN',100,3.0,30.0,'0906492226','Duong 5m5 via he 3m - dan cu dong duc'],
+ [28,'26/05/2026','NHS','My Da Dong 5 - gan cho Bac My An','MT',77,11.0,142.9,'0768443497','Nha 2 tang kep cong - 3PN - duong 5m5'],
+ [29,'27/05/2026','HC','Duong 3/2 - Hai Chau cach duong chinh 30m','BT',78,8.0,102.6,'0796060528','Biet thu mini 3 tang 3 me - 2 mat kiet - noi that go tu nhien cao cap'],
+ [30,'27/05/2026','HX','Duong Nhan Hoa 4 - Hoa Xuan','DN',100,4.2,42.0,'','Huong Nam - sat cong vien Nhan Hoa - gan cho Mieu Bong - co TL'],
+ [31,'27/05/2026','HC','Bau Lang 2 - nga 3 Nguyen Duc Trung Tran Cao Van','MT',68,9.0,132.4,'0938719507','Nha 3 tang MT duong 5m5 - 3PN 4WC - san thuong chill - full noi that'],
+ [32,'27/05/2026','CL','Kiet K19 Truong Son - gan cau vuot Hoa Cam','DN',80,1.0,12.5,'0905952062','3 lo ngang 5.5m - kiet 4m do nhua - cach duong 70m - chinh chu'],
+ [33,'27/05/2026','TK','Duong Truong Chinh - gan cau vuot ben xe','DN',104,3.0,28.8,'0932091745','Ngang 6m - 2 mat kiet o to - gia 3tixx co TL'],
+ [34,'27/05/2026','ST','Kiet o to Le Tan Trung - thong Vo Duy Ninh','NP',125,6.0,48.0,'0905874830','Tang nha cap 4 kien co - ngang 5m - gan bien - phu hop homestay'],
+ [35,'27/05/2026','ST','Gan bien My Khe - gan Vuong Thua Vu','NP',80,13.0,162.5,'0372983456','Nha 4 tang 4PN 5WC - cho thue 25tr/th - gan bien Pham Van Dong'],
+ [36,'27/05/2026','ST','Tran Thanh Tong - gan Chu Huy Man','MT',100,8.9,89.0,'0905874830','Mat tien 5x20m - huong Tay Bac - gan bien Son Tra'],
+ [37,'27/05/2026','CL','Tran Van Glau - Cam Le lo goc 2MT','MT',138,6.0,43.5,'','7x20m lo goc 2 mat tien - tang nha 2 tang - gia 6.xtyyy'],
+ [38,'27/05/2026','HX','Duong Trung Luong 6 - Hoa Xuan','DN',110,5.5,50.0,'0356008526','5x22m - huong Tay - duong 7.5m - ke chung cu Hoa Xuan Aeon Mall'],
+ [39,'27/05/2026','HX','Bui Cam Ho - Hoa Xuan 2 mat tien','DN',100,4.2,42.0,'0901521010','Huong Bac - duong 5m5 le 3m - gan cho truong hoc cong vien - co TL'],
+ [40,'27/05/2026','LC','Kiet o to Binh Thai 1 - sat cho Cam Le','NP',90,4.0,44.4,'','5x18m vuong dep - san o to rong - nha dan xay kien co'],
+ [41,'27/05/2026','HX','Le Dinh sat Aeon Mall - Hoa Xuan','DN',100,4.6,46.0,'0356008526','Huong Tay - duong 5m5 - gan truong Quoc te The St Nicholas'],
+ [42,'27/05/2026','HV','Truc Dong Phu 2 - cach QL14B 600m','DN',180,1.16,6.4,'0393371331','5.4x10m - 2 lo lien ke - tho cu 100% - phap ly ro rang - duong o to'],
+ [43,'27/05/2026','HX','Nhan Hoa 4 - Hoa Xuan (lo 2)','DN',100,4.2,42.0,'','Huong Nam - sat cong vien Nhan Hoa - gan cho Mieu Bong'],
+ [44,'27/05/2026','HX','Trung Luong 6 - Hoa Xuan chinh chu','DN',110,5.5,50.0,'0356008526','Chinh chu - duong 7.5m - ke chung cu Hoa Xuan sieu thi Aeon Mall'],
+ [45,'27/05/2026','HX','Bui Cam Ho - Hoa Xuan lo goc','DN',100,4.2,42.0,'0901521010','2 mat tien - duong 5m5 - gan cho truong hoc - chinh chu'],
+ [46,'27/05/2026','LC','Binh Thai 1 - Lien Chieu (lo 2)','NP',90,4.0,44.4,'','5x18m - san o to rong - nha dan kien co - sat cho Cam Le'],
+ [47,'27/05/2026','TK','Truong Chinh gan cau vuot - Thanh Khe','DN',104,3.0,28.8,'0932091745','104m ngang 6m - 2 mat kiet o to - gia 3tixx'],
+ [48,'27/05/2026','ST','Le Tan Trung thong Vo Duy Ninh Son Tra','NP',125,6.0,48.0,'0905874830','Kiet o to - tang nha cap 4 - ngang 5m - gan bien'],
+ [49,'27/05/2026','ST','My Khe gan Vuong Thua Vu - 4 tang','NP',80,13.0,162.5,'0372983456','4 tang 4PN 5WC - cho thue 25tr/th - khu du lich bien'],
+ [50,'27/05/2026','ST','Tran Thanh Tong gan Chu Huy Man (lo 2)','MT',100,8.9,89.0,'0905874830','5x20m - huong Tay Bac - gan bien - tiem nang tang gia'],
+ [52,'27/05/2026','HV','Dong Phu 2 cach QL14B 600m (lo 2)','DN',180,1.16,6.4,'0393371331','2 lo lien ke 5.4x10m - so do san - duong o to rong'],
+ [53,'27/05/2026','HC','3/2 Hai Chau biet thu mini (lo 2)','BT',78,8.0,102.6,'0796060528','3 tang 3 me 2 mat kiet - noi that go tu nhien - gia tot'],
+ /* 28/05/2026 */
+ [54,'28/05/2026','TK','482/9/3 Nguyen Phuoc Nguyen - Da Nang','NP',86,4.98,57.9,'0935680930','Nha 2 mat kiet - me lung thong tang - 3PN 2WC - full noi that cao cap - co bot'],
+ [55,'28/05/2026','ST','Cach duong Ly Thai To 40m - xom lang than thien','NP',50,4.55,91.0,'0987753398','Nha 2 tang xay moi 100% - 1PK 1PT 3PN 2WC - full noi that cao cap - vip'],
+ [56,'28/05/2026','TK','Dung Si Thanh Khe - kiet o to den nha','NP',62,6.69,107.9,'0935680930','Nha 3 tang - sat bien - 3PN 4WC - tieu canh san vuon 10m2 - con bot'],
+ [57,'28/05/2026','ST','Vo Van Kiet - Son Tra - gan Cau Rong','NP',75,13.5,180.0,'0905874830','Nha 3 tang 3 me kien co - 3PN 3WC - duong 5m5 le 3m - khu du lich bien'],
+ [58,'28/05/2026','ST','Le Quang Dao 1 - khu bien My Khe','MT',155,53.2,343.2,'','Lo ke goc - duong 10.5m - khach thue 80tr/th - tiem nang xay 9 tang KD 4-5 ty/nam'],
+ [59,'28/05/2026','HX','141 Nguyen Sac Kim - Hoa Xuan','NP',96,8.9,92.7,'','Duong 7.5m gan san Chi Lang - chieu cao 3 tang - chinh chu TL'],
+ [60,'28/05/2026','LC','Bau Mac 17 - Lien Chieu','DN',100.5,5.0,49.8,'0934556652','Duong 7m5 via he 3m5 - o to do thoai mai - chi 5.xx ty co bot loc'],
+ [61,'28/05/2026','HV','Thon Dieu Phong - Hoa Nhon - Xa Ba Na','DN',325,2.1,6.5,'0905937018','Ngang 11m - dat 2 mat tien - dat vuon tho cu 120m2 - duong BT 4m - huong Dong Bac'],
+ [62,'28/05/2026','ST','Mat pho Tran Nhan Tong - Son Tra','MT',86.4,11.6,134.3,'0332082089','Giua bien My Khe va Song Han - duong 4 o to - via he 5-6m - nha 2 tang KD ngay - cho thue 50tr/th'],
+ [63,'28/05/2026','LC','Hoa Lien 4 - Lien Chieu','MT',140,2.0,14.3,'0935263499','5x28m - duong 5.5m le 3m - cach bien 1km - cach KCN Cao 1km - gia 2xxx ty'],
+ [64,'28/05/2026','ST','Man Thai 1 - Son Tra','MT',72,7.0,97.2,'0329938863','Kep kiet 1.5m ben hong - duong 5m5 - ra bien dung 300m - gia 7.x ty'],
+ [65,'28/05/2026','HX','Le Dinh sat Aeon Mall Hoa Xuan (28/05)','DN',100,4.6,46.0,'0356008526','Huong Tay - duong 5m5 - gan truong Quoc te The St Nicholas - gan TTTM sap khai truong'],
+ [66,'28/05/2026','LC','Phan Thi Ne - khu A1 Phuong Trang','DN',104,7.3,70.2,'0935680930','5x20m - huong Tay Bac - thong thang ra bien - gan cho truong hoc sieu thi - so do CC'],
+ [67,'28/05/2026','NHS','Tay An Thuong 2 - Ngu Hanh Son - gan bien My Khe','NP',90,36.0,400.0,'0905874830','Nha 2 tang kien co - cho thue 50tr/th - khu du lich An Thuong - gia 36 ty xxx'],
+ [68,'28/05/2026','HC','Hung Vuong - mat tien 3 tang','MT',100,24.8,248.0,'0768552755','Nha 3 tang ngang 4m - dang cho thue KD on dinh - gia 24.8 ty'],
+ [69,'28/05/2026','TK','Trung tam Thanh Khe - nha 3 me','NP',null,6.0,null,'','4PN co PN duoi - thiet ke hien dai - de lai toan bo noi that - chi 6 ty'],
+ [70,'28/05/2026','ST','Dinh Dat - Son Tra gan bien','DN',82,15.5,189.0,'0905874830','5x16m - huong Dong Nam - duong 7m5 le 3m - gan bien My Khe - tiem nang tang gia'],
+ [71,'28/05/2026','TK','Trung tam Thanh Khe - 3 me noi that (b2)','NP',null,6.0,null,'','4PN co PN duoi - thiet ke hien dai - de lai toan bo noi that - chi 6 ty'],
+ [72,'28/05/2026','ST','Dinh Dat - Son Tra (b2)','DN',82,15.5,189.0,'0905874830','Ngang 5m - huong Dong Nam - duong 7m5 le 3m - gan bien My Khe - 15 ty 500'],
+ [73,'28/05/2026','HV','Sat DT605 nga tu Vanh Dai Hoa Tien','DN',221,2.95,13.3,'0702460333','6x38m - duong 5.5m - vua o vua kinh doanh - co bot'],
+ [74,'28/05/2026','LC','An Ngai Dong - duong TDC 5m5 le 3m','NP',100,3.0,30.0,'0365888216','Nha 2 tang lung - ngang 5m - 2PN 1WC - san xe - so hong rieng - chinh chu TL'],
+ [75,'28/05/2026','HX','Nhon Hoa Xuan - Hoa Xuan Da Nang','DN',150,4.8,32.0,'0356008526','Huong Tay - doi lung duong 10m5 Do Doc Lan - gan nga 4 Kieu Son Den - co TL'],
+ [76,'28/05/2026','HV','La Chau - Hoa Khuong - lo goc','DN',230,1.5,6.5,'0936139795','Ngang 7m - duong 5m o to thong - cach TT huyen Hoa Vang 1km - gia 1ty5xx TL'],
+ [77,'28/05/2026','HV','Duong Son Hoa Xuan moi','NP',null,3.0,null,'0876370834','Nha xay full moi full noi that - duong 5m o to vao tan noi - 3PN 2WC - phap ly ro rang'],
+ [78,'28/05/2026','LC','Mai Van Ngoc - Hai Van - Lien Chieu','MT',118,4.0,33.9,'0936306237','5x23.6m - duong 7m5 via he 4m - huong Dong Bac - so hong chinh chu - gia duoi 4 ty'],
+ [79,'28/05/2026','HV','TDC Le Son - Hoa Tien Da Nang','DN',null,2.9,null,'0931907060','Huong Tay - phap ly chuan chinh - gia 2ty9xx co TL nhe'],
+ [80,'28/05/2026','LC','TDC Thanh Vinh - Lien Chieu','DN',175,3.97,22.7,'0939451394','7x25m - sat cho - gan KCN - so dep vuong vuc - phap ly ro rang'],
+ [81,'28/05/2026','NHS','Khu FPT - lo 1 truoc DH FPT Da Nang','DN',108,6.0,55.6,'0938719507','6x18m - kep cong vien 4m - gia 6tyxx'],
+ [82,'28/05/2026','NHS','Khu FPT - lo 2 duong 2 lan 26m','DN',102,5.0,49.0,'0938719507','6x17m - duong 2 lan 26m xanh sach dep - gia 5tyxx'],
+ [83,'28/05/2026','NHS','Khu FPT - lo 3 dau lung truong FPT','DN',150,6.0,40.0,'0938719507','6x25m - nam 7m5 dau lung truong FPT - gia 6 ty co TL'],
+ [84,'28/05/2026','HX','117 Thanh Luong 16 - Hoa Xuan','NP',null,9.5,null,'0935680930','Nha 3 tang - duong 7.5m - chinh chu TL nhe'],
+ [85,'28/05/2026','LC','Nguyen Nhu Hanh - Lien Chieu kiet sat duong','NP',75,4.35,58.0,'0939451394','Nha 2 tang ngang 4m3 - 3PN 2WC - full noi that vao o ngay - sat duong lon'],
+ [86,'28/05/2026','ST','Phuoc My - bien My Khe - ngang 6.5m','DN',91.8,13.0,141.6,'0905565990','Vi tri loi Phuoc My - thong thang ra bien - xay can ho khach san homestay'],
+ [87,'28/05/2026','ST','Nguyen Cong Tu - cach bien My Khe 400m','DN',100,10.5,105.0,'0905565990','Lo goc ngang 7.5m - lo goc sieu dep - xay homestay can ho - chi vai phut ra bien'],
+ /* 29/05/2026 */
+ [88,'29/05/2026','HV','Phu Son 3 - Xa Hoa Tien - Hoa Vang','DN',155,1.5,9.7,'','Ngang 8m no hau 10m - duong 5m o to thong - dan cu dong - cach duong nhua 50m - gan UBND Hoa Tien'],
+ [89,'29/05/2026','HV','Le Son 2 - Hoa Vang - duong nhua','DN',120,2.05,17.1,'','Ngang 5.3m - duong nhua Le Son 2 - co thuong luong'],
+ [90,'29/05/2026','LC','Le Thiet - Lien Chieu - mat tien','MT',72,5.49,76.3,'','Nha gac lung duc - 3PN 2WC - huong Tay Nam - gan bien 800m - gan cho Tran Dinh Tri'],
+ [91,'29/05/2026','LC','Hoa Minh 19 - Lien Chieu - mat tien','MT',90,7.75,86.1,'','Nha full noi that hien dai - 3PN 3WC - phong tho - TV 65 inch tu lanh may giat'],
+ [92,'29/05/2026','NHS','Truong Cong Hy - Ngu Hanh Son - toa 5 tang','MT',105,14.5,138.1,'','Toa can ho 5 tang - 11 can ho full noi that cao cap + 2 VP tang 1 - doanh thu 70tr/th - hoan cong PCCC'],
+ [93,'29/05/2026','HC','Trung tam - vi tri trung tam Da Nang','NP',null,29.9,null,'','Nha cu dat vi tri trung tam - gia 29.9 ty'],
+ [94,'29/05/2026','LC','Kiet 5m Nguyen Chanh - Lien Chieu','DN',100,4.25,42.5,'','5x20m - huong Dong Bac - thong thang ra bien 100m - thich hop xay can ho dich vu homestay'],
+ [95,'29/05/2026','LC','Dang Duc Sieu - Hoa Minh - lo goc 2MT','MT',132,5.4,40.9,'','Duong 5.5m - sat truc shophouse Nguyen Sinh Sac - gan bien - chinh chu TL'],
+ [96,'29/05/2026','LC','Kinh Duong Vuong - Lien Chieu - mat tien','MT',105,6.3,60.0,'','5x21m - truc duong 15m via he 5m - huong Tay Nam - gan bien Nguyen Tat Thanh - KD van phong'],
+ [97,'29/05/2026','TK','Kiet 3m thong Phan Thanh - Thac Gian - TK','NP',52,2.85,54.8,'','Nha 2 tang cu - huong Dong Nam - trung tam TK - gan truong dai hoc - tinh gia chu yeu theo dat'],
+ [98,'29/05/2026','HC','Hoang Dieu - Binh Thuan - Hai Chau - kiet oto','NP',65,4.95,76.2,'','Nha 3 tang duc kien co - 4PN 3WC - san de xe rong - kiet o to thong thoang - co TL'],
+ [99,'29/05/2026','HX','Nam Cau Cam Le - Hoa Xuan - mat tien','NP',100,5.8,58.0,'','Nha 3 tang moi hoan thien phong cach hien dai - 4PN khep kin - phong tho san phoi - duong 7.5m le 4m'],
+ [100,'29/05/2026','HC','Nguyen Phi Khanh - Hoa Thuan Tay - Hai Chau','NP',85,8.9,104.7,'','Nha 3 tang - khu dan cu tri thuc - gan san bay - tien mo VP cong ty hoac KD nho'],
+ [101,'29/05/2026','HX','Nhon Hoa Xuan - Cam Le','DN',150,4.8,32.0,'0356008526','Huong Tay - doi lung duong 10m5 - gan nga 4 Kieu Son Den - co TL'],
+ [102,'29/05/2026','LC','Hoa Phu 2 - Lien Chieu','DN',80,5.0,62.5,'','5x16m - gia dau 5 ty - co TL'],
+ [103,'29/05/2026','LC','Hoa Phu 9 - Lien Chieu','DN',90,6.15,68.3,'','5x18m - co TL'],
+ [104,'29/05/2026','HC','Nguyen Dinh Tu - Hai Chau','DN',96.5,6.29,65.2,'','Tang kem nha cap 4 cu - co TL'],
+ [105,'29/05/2026','LC','Hoa Minh 30 - Lien Chieu - sat goc nga tu','MT',100,8.4,84.0,'','Sat goc nga tu - co TL'],
+ [106,'29/05/2026','HC','Lo goc Cho Moi Hoang Dieu - Hai Chau','NP',48,3.0,62.5,'','Nha 2 tang lo goc - full noi that - gia dau 3 ty'],
+ [107,'29/05/2026','LC','Kiet oto To Hieu - Lien Chieu','NP',100,4.73,47.3,'','Nha gac lung - kiet o to - co TL'],
+ [108,'29/05/2026','LC','Kiet Nguyen Chanh - Lien Chieu - 3 tang','NP',null,5.15,null,'','Nha 3 tang full noi that'],
+ [109,'29/05/2026','HC','Gan Le Thanh Nghi - Hai Chau - 3 tang','NP',81,14.5,179.0,'','Nha 3 tang - co TL'],
+ [110,'29/05/2026','ST','Ton Quang Phiet - Son Tra - lo goc 3 tang','NP',114.6,15.3,133.5,'','Lo goc 3 tang - 114.6m2'],
+ /* 29/05/2026 batch 2 */
+ [111,'29/05/2026','NHS','Che Lan Vien - Bac My An - Ngu Hanh Son','NP',70,5.35,76.4,'0905874830','Kiet 4m o to - 3 tang - full noi that cao cap - don vao o ngay - gan DH Kinh Te - vai phut ra bien'],
+ [112,'29/05/2026','HX','Me Thu - Hoa Xuan - Cam Le','DN',100,3.6,36.0,'0935539111','5x20m - huong Tay Nam - duong 7m5 le 4m - sat block thuong mai - gan truong THCS Nguyen Thien Thuat'],
+ [113,'29/05/2026','NHS','Do Ba - Bac My Phu - Ngu Hanh Son','MT',95,16.5,173.7,'0905874830','Nha 4 tang MT - truc duong sam uat nhat khu pho Tay An Thuong - di bo ra bien 200m - KD Hotel Spa NHa hang'],
+ [114,'29/05/2026','LC','Hoa Nam 4 - Hoa Minh - Lien Chieu','DN',82.5,2.85,34.5,'0905286411','5x16.5m - huong Dong Bac - duong 5m5 via he 3m - gan nga tu Dang Huy Tru - sat cho Hoa An ben xe TT'],
+ [115,'29/05/2026','CL','Nguyen Phong Sac - Khue Trung - Cam Le','NP',100,6.2,62.0,'0934704768','Nha 3 tang - huong Dong - duong 7m5 le 4m - 3PN co PN tang tret - gan BV Y Hoc Co Truyen - THPT Tran Phu moi'],
+ [116,'29/05/2026','LC','Nguyen Phan Chanh - Hoa Khanh Bac - Lien Chieu','DN',72,1.85,25.7,'0935539111','Ngang 4.5m vuong vuc - huong Dong Nam - kiet BT 4m o to vao tan noi - sat KCN Hoa Khanh - gan DH Bach Khoa Su Pham'],
+ [117,'29/05/2026','TK','Phan Phu Tien - Thanh Khe Tay - Thanh Khe','NP',75,3.95,52.7,'0905874830','Nha 2 tang MT - 5x15m - huong Tay Bac - duong 5m5 le 3m - 2PN 2WC - gan kenh sinh thai Phu Loc - thong ra bien Nguyen Tat Thanh'],
+ [118,'29/05/2026','HX','Diep Minh Tuyen - Hoa Xuan - Cam Le','DN',100,3.15,31.5,'0905544757','5x20m - huong Dong Bac - duong 7m5 le 4m - truc thong noi Van Tien Dung va quang truong Hoa Xuan - dat sach dep'],
+ [119,'29/05/2026','HX','Ton Dan - Hoa An - Cam Le kiet 4m','NP',65,3.45,53.1,'0964444974','Nha 3 tang moi 100% - ngang 4.2m - kiet 4m thong o to do cua - Scandinavia - 3PN 3WC - full noi that moi - gan cau vuot Nga Ba Hue'],
+ [120,'29/05/2026','HX','Khu do thi sinh thai Hoa Xuan - Cam Le','BT',150,8.9,59.3,'','Biet thu mini 2 tang - lo goc 2 mat tien - 10x15m - 3PN master - phong khach thong tang - ho ca Koi - view cong vien'],
+ [121,'29/05/2026','ST','Nguyen Cong Tru - An Hai Bac - Son Tra','NP',50,4.95,99.0,'0905874830','Nha 3 tang kiet o to - ngang 4.3m - 3PN 3WC - full noi that cao cap - gan bai tam My Khe cau Song Han Vincom'],
+ [122,'29/05/2026','HX','Tran Dinh Nam - Hoa Xuan - Cam Le','DN',100,3.65,36.5,'0905286411','5x20m - huong Dong Bac - duong 7m5 le 4m - sat truc chinh Van Tien Dung - tang nha cap 4 - dat sach dep'],
+ [123,'29/05/2026','HC','Nguyen Dang Dao - Hoa Cuong Nam - Hai Chau','NP',102.5,6.95,67.8,'0964444974','Nha 3 tang - 5x20.5m - huong Nam - duong 5m5 le 3m - 4PN co PN tang 1 - 4WC - gan cho dau moi - DH Ngoai Ngu Dong A Kien Truc'],
+ [124,'29/05/2026','HV','Vu Mien - Hoa Phuoc - Hoa Vang','DN',100,2.05,20.5,'0905748553','5x20m - huong Dong - duong 7m5 via he 4m - sat truong mam non cap 1 cap 2 cho Binh Ky - vua o vua KD'],
+ [125,'29/05/2026','HX','Phan Thao - Hoa Xuan - Cam Le','NP',100,4.85,48.5,'0934704768','Nha 3 tang lech tang hien dai - 5x20m - huong Tay Nam - duong 7m5 le 4m - 3PN co WC rieng - san o to trong nha'],
+ [126,'29/05/2026','LC','Phu Xuan 4 - Lien Chieu','DN',78,2.35,30.1,'0935539111','Ngang 4.5m - huong Dong Nam - kiet nhua 5m thong o to tranh nhau - sat truc chinh Nguyen Sinh Sac - gan bien Nguyen Tat Thanh'],
+ [127,'29/05/2026','HX','Dang Duc Sieu - Hoa Xuan - Cam Le','DN',100,2.95,29.5,'0905544757','5x20m - huong Tay Bac - duong 7m5 le 4m - gan truong TH Tran Dai Nghia - truc thong ra Vo Chi Cong - so hong chinh chu'],
+ [128,'29/05/2026','HX','Nhon Hoa 15 - Hoa An - Cam Le','DN',70,2.75,39.3,'0905874830','5x14m - huong Dong Bac - duong 5m5 le 3m - ngay sat nga ba Hue - gan ben xe TT cho Hoa An - trung tam tien ich'],
+ [129,'29/05/2026','ST','Phan Boi - An Hai Bac - Son Tra','MT',76,11.5,151.3,'0905874830','Nha 4 tang MT - ngang 5m - vi tri KD sam uat - gan bai tam Pham Van Dong cau Song Han - Spa VP can ho cho thue'],
+ [130,'29/05/2026','ST','Hoang Sa - Man Thai - Son Tra','DN',59,4.0,67.8,'0799439409','So vuong dep - sat cho ca Go - vai buoc chan ra bien Son Tra - kiet thong thoang - chi hon 4 ty'],
+ [131,'29/05/2026','NHS','Giang Chau 3 - Nam Viet A GD1 - Ngu Hanh Son','NP',100,13.8,138.0,'0935680930','Nha 3 tang - 5x20m - duong 7m5 le 5m - sat song 100m - gan truc Bui Ta Han - moi xay mong bang - cho thue 40-45tr/th'],
+ [132,'29/05/2026','CL','K19 Truong Son - Cam Le - kiet','DN',81,1.0,12.3,'0905874830','Ngang 7m cuc dep - kiet o to 4m thong - cach TT TP 3km - ket noi san bay KCN Hoa Cam - chi nhỉnh 1 ty'],
+ [133,'29/05/2026','ST','Vo Van Kiet - Son Tra - 3 me','NP',75,13.5,180.0,'0905874830','Nha 3 tang 3 me - ngang 5m vuong vuc - gan Cau Rong sat truc Vo Van Kiet - ra bien My Khe vai phut - 3PN 3WC - KD cho thue'],
+ [134,'29/05/2026','LC','Bau Mac 7 - Lien Chieu - lo 60','DN',107.5,5.0,46.5,'0938719507','Ngang 5m - sat bien - huong Dong Nam - dat sach dep khong cong tru - duong 5m5 via he 3m - gap 5.xx ty'],
+ [135,'29/05/2026','ST','Nguyen Thi Hong - Son Tra - 2 tang','NP',68,null,null,'','Nha 2 tang - 4.5x15m - huong Tay Bac - duong 5m5 le 3m - 3PN 2WC - gan TT quan Son Tra - an ninh tot'],
+ [136,'29/05/2026','HC','Nguyen Phi Khanh - Hoa Thuan Tay - HC (2)','NP',85,8.9,104.7,'','Nha 3 tang - khu dan cu tri thuc - gan san bay - tien mo VP cong ty'],
+ [137,'29/05/2026','HX','Nhon Hoa Xuan - Cam Le (29/05)','DN',150,4.8,32.0,'0356008526','Huong Tay - co TL tot'],
+ [138,'29/05/2026','LC','Hoa Phu 2 - Lien Chieu (29/05)','DN',80,5.0,62.5,'','5x16m - gia dau 5 ty co TL'],
+ [139,'29/05/2026','LC','Hoa Phu 9 - Lien Chieu (29/05)','DN',90,6.15,68.3,'','5x18m - co TL'],
+ [140,'29/05/2026','HC','Nguyen Dinh Tu - Hai Chau (29/05)','DN',96.5,6.29,65.2,'','Tang kem nha cap 4 - co TL']
+];
+
+var data = RAW.map(function(r) {
+  return {id:r[0],ngay:r[1],kv:r[2],vt:r[3],loai:r[4],dt:r[5],gia:r[6],don:r[7],lh:r[8],gc:r[9]};
+});
+
+var KVS  = ['HC','ST','NHS','CL','HX','LC','TK','HV','TQ','HA'];
+var KNAME= ['Hai Chau','Son Tra','Ngu Hanh Son','Cam Le','Hoa Xuan','Lien Chieu','Thanh Khe','Hoa Vang','Tam Ky','Hoi An'];
+var COL  = {HC:'#4f8ef7',ST:'#2dd4a0',NHS:'#f0a843',CL:'#f07ab0',HX:'#34d399',LC:'#7c5cfc',TK:'#f05c5c',HV:'#5acfe8',TQ:'#fb923c',HA:'#e879f9'};
+var LNAME= {DN:'Dat nen',NP:'Nha pho',MT:'Mat tien',BT:'Biet thu'};
+
+function kname(c){return KNAME[KVS.indexOf(c)]||c;}
+function kcol(c){return COL[c]||'#888';}
+
+/* utils */
+function toISO(s){var p=s.split('/');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:s;}
+function sdFn(a,b){return toISO(a)<toISO(b)?-1:toISO(a)>toISO(b)?1:0;}
+function avgArr(a){if(!a.length)return null;var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s/a.length;}
+function todayStr(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+function pct(c,r){if(c==null||r==null||r===0)return null;return(c-r)/r*100;}
+function dHTML(p){
+  if(p==null)return '<span style="color:var(--t3);font-size:10px">-</span>';
+  var s=p>0?'+':'';var cls=p>0?'dup':p<0?'ddn':'deq';var ar=p>0?'up':p<0?'dn':'-';
+  return '<span class="'+cls+'" style="font-size:10px">'+(p>0?'▲':'▼')+' '+s+p.toFixed(1)+'%</span>';
+}
+function getRef(){
+  if(!snapshots.length)return null;
+  if(cmpMode==='first')return snapshots[0];
+  var now=new Date();var days=cmpMode==='week'?7:30;
+  var cut=new Date(now);cut.setDate(cut.getDate()-days);
+  var before=[];
+  for(var i=0;i<snapshots.length;i++){if(new Date(toISO(snapshots[i].date))<=cut)before.push(snapshots[i]);}
+  return before.length?before[before.length-1]:snapshots[0];
+}
+
+/* snapshot */
+function takeSnap(){
+  var date=todayStr();
+  for(var i=0;i<snapshots.length;i++){if(snapshots[i].date===date){showToast('Da co snapshot hom nay roi');return;}}
+  var byKV={};
+  for(var k=0;k<KVS.length;k++){
+    var kv=KVS[k];
+    var rows=data.filter(function(r){return r.kv===kv;});
+    var ds=rows.filter(function(r){return r.don!=null;}).map(function(r){return r.don;});
+    var gs=rows.filter(function(r){return r.gia!=null;}).map(function(r){return r.gia;});
+    byKV[kv]={don:avgArr(ds),gia:avgArr(gs),cnt:rows.length};
+  }
+  var allD=data.filter(function(r){return r.don!=null;}).map(function(r){return r.don;});
+  var allG=data.filter(function(r){return r.gia!=null;}).map(function(r){return r.gia;});
+  snapshots.push({date:date,byKV:byKV,allDon:avgArr(allD),allGia:avgArr(allG),total:data.length});
+  showToast('Da chot gia ngay '+date+' - '+data.length+' tin');
+  renderAll();
+}
+
+function renderSnaps(){
+  var body=document.getElementById('snapBody');
+  var empty=document.getElementById('snapEmpty');
+  if(!snapshots.length){body.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  var rev=[].concat(snapshots).reverse();
+  var html='';
+  for(var ri=0;ri<rev.length;ri++){
+    var s=rev[ri];var prev=ri<rev.length-1?rev[ri+1]:null;var isLast=ri===0;
+    var kvCells='';
+    for(var k=0;k<KVS.length;k++){
+      var kv=KVS[k];var v=s.byKV[kv]?s.byKV[kv].don:null;
+      var pv=prev&&prev.byKV[kv]?prev.byKV[kv].don:null;
+      var p=pct(v,pv);var delta='';
+      if(p!=null){var c=p>0?'#f05c5c':p<0?'#2dd4a0':'#555d74';delta='<br><span style="color:'+c+';font-size:9px">'+(p>0?'▲':'▼')+Math.abs(p).toFixed(1)+'%</span>';}
+      kvCells+='<td style="color:'+kcol(kv)+'">'+(v!=null?v.toFixed(1)+'tr':'-')+delta+'</td>';
+    }
+    html+='<tr style="'+(isLast?'background:rgba(79,142,247,.05)':'')+'"><td style="color:var(--am);font-weight:600">'+s.date+(isLast?' <span style="font-size:9px;background:rgba(240,168,67,.15);padding:1px 5px;border-radius:4px">MOI</span>':'')+'</td>'+kvCells+'<td style="font-weight:600;color:var(--t1)">'+(s.allDon!=null?s.allDon.toFixed(1)+'tr':'-')+'</td></tr>';
+  }
+  body.innerHTML=html;
+}
+
+function renderStats(){
+  var ref=getRef();
+  var wg=data.filter(function(r){return r.gia!=null;});
+  var wd=data.filter(function(r){return r.don!=null;});
+  var ag=avgArr(wg.map(function(r){return r.gia;}));
+  var ad=avgArr(wd.map(function(r){return r.don;}));
+  var mn=wg.length?Math.min.apply(null,wg.map(function(r){return r.gia;})):null;
+  var mx=wg.length?Math.max.apply(null,wg.map(function(r){return r.gia;})):null;
+  var pd=pct(ad,ref?ref.allDon:null);
+  var pg=pct(ag,ref?ref.allGia:null);
+  var ml=cmpMode==='first'?'dau ky':cmpMode==='week'?'tuan truoc':'thang truoc';
+  var dates={};data.forEach(function(r){dates[r.ngay]=1;});
+  var items=[
+    {l:'Tong tin',v:data.length,s:Object.keys(dates).length+' phien du lieu',c:'#4f8ef7',d:null},
+    {l:'Gia/m2 TB (tr)',v:ad?ad.toFixed(1):'-',s:pd!=null?'vs '+ml:'chot gia de so sanh',c:'#f0a843',d:pd},
+    {l:'Gia TB (ty)',v:ag?ag.toFixed(2):'-',s:pg!=null?'vs '+ml:'chot gia de so sanh',c:'#f07ab0',d:pg},
+    {l:'Thap nhat (ty)',v:mn?mn.toFixed(2):'-',s:'',c:'#2dd4a0',d:null},
+    {l:'Cao nhat (ty)',v:mx?mx.toFixed(2):'-',s:'',c:'#f05c5c',d:null},
+    {l:'Snapshots',v:snapshots.length,s:'moc da chot gia',c:'#7c5cfc',d:null}
+  ];
+  var h='';
+  for(var i=0;i<items.length;i++){
+    var x=items[i];
+    h+='<div class="sc"><div class="sl">'+x.l+'</div><div class="sv" style="color:'+x.c+'">'+x.v+'</div>'+(x.s?'<div class="ss">'+x.s+'</div>':'')+(x.d!=null?'<div class="sd">'+dHTML(x.d)+'</div>':'')+'</div>';
+  }
+  document.getElementById('sgrid').innerHTML=h;
+}
+
+function setCmp(mode){
+  cmpMode=mode;
+  var tabs=['first','week','month'];
+  for(var i=0;i<tabs.length;i++){var el=document.getElementById('tab-'+tabs[i]);if(el)el.className='ctab'+(tabs[i]===mode?' active':'');}
+  var ref=getRef();
+  var ml=mode==='first'?'ngay dau ky ('+(ref?ref.date:'chua co')+')':mode==='week'?'tuan truoc':'thang truoc';
+  document.getElementById('cmpSub').textContent=snapshots.length?'So sanh gia/m2 hien tai voi '+ml:'Nhan Chot gia hom nay de tao moc dau tien';
+  renderStats();renderDC();
+}
+
+var dcTab = 'dat'; /* 'dat' | 'nha' */
+
+function setDcTab(t){
+  dcTab=t;
+  document.getElementById('dcTabDat').className='ctab'+(t==='dat'?' active':'');
+  document.getElementById('dcTabNha').className='ctab'+(t==='nha'?' active':'');
+  renderDC();
+}
+
+function calcKVStats(kv, loaiList){
+  var rows = data.filter(function(r){ return r.kv===kv && loaiList.indexOf(r.loai)>=0; });
+  var ds = rows.filter(function(r){ return r.don!=null; }).map(function(r){ return r.don; });
+  var gs = rows.filter(function(r){ return r.gia!=null; }).map(function(r){ return r.gia; });
+  return {
+    cnt: rows.length,
+    avgDon: avgArr(ds),
+    minDon: ds.length ? Math.min.apply(null,ds) : null,
+    maxDon: ds.length ? Math.max.apply(null,ds) : null,
+    avgGia: avgArr(gs),
+    minGia: gs.length ? Math.min.apply(null,gs) : null,
+    maxGia: gs.length ? Math.max.apply(null,gs) : null
+  };
+}
+
+function renderDC(){
+  var ref = getRef();
+  var isDat = dcTab === 'dat';
+  var loaiList = isDat ? ['DN'] : ['NP','MT','BT'];
+  var label = isDat ? 'Dat nen' : 'Nha / MT / BT';
+  var refKey = isDat ? 'don_dat' : 'don_nha';
+
+  /* Summary row across all districts */
+  var allRows = data.filter(function(r){ return loaiList.indexOf(r.loai)>=0; });
+  var allDs = allRows.filter(function(r){return r.don!=null;}).map(function(r){return r.don;});
+  var allGs = allRows.filter(function(r){return r.gia!=null;}).map(function(r){return r.gia;});
+  var cityAvgDon = avgArr(allDs);
+  var cityMinDon = allDs.length ? Math.min.apply(null,allDs) : null;
+  var cityMaxDon = allDs.length ? Math.max.apply(null,allDs) : null;
+  var cityAvgGia = avgArr(allGs);
+
+  /* Build table */
+  var rows_h = '';
+  for(var k=0;k<KVS.length;k++){
+    var kv=KVS[k]; var col=kcol(kv);
+    var st = calcKVStats(kv, loaiList);
+    var refDon = ref && ref.byKV && ref.byKV[kv] ? (isDat ? ref.byKV[kv].don_dat : ref.byKV[kv].don_nha) : null;
+    /* fallback to combined don if split not stored */
+    if(refDon==null && ref && ref.byKV && ref.byKV[kv]) refDon = ref.byKV[kv].don;
+    var p = pct(st.avgDon, refDon);
+    var isA = activeKV===kv;
+    /* bar width for avg position */
+    var barPct = 0;
+    if(st.minDon!=null && st.maxDon!=null && st.maxDon>st.minDon)
+      barPct = Math.round((st.avgDon - st.minDon)/(st.maxDon - st.minDon)*100);
+
+    rows_h += '<tr class="dc-row'+(isA?' dc-row-active':'')+'" onclick="toggleKV(\''+kv+'\')" style="cursor:pointer;'+(isA?'background:rgba('+hexRgb(col)+',.06)':'')+'">'+
+      /* Khu vuc */
+      '<td style="padding:10px 12px;white-space:nowrap">'+
+        '<div style="display:flex;align-items:center;gap:7px">'+
+          '<span style="width:8px;height:8px;border-radius:50%;background:'+col+';flex-shrink:0;display:inline-block"></span>'+
+          '<span style="font-weight:600;font-size:12px">'+kname(kv)+'</span>'+
+        '</div>'+
+        '<div style="font-size:10px;color:var(--t3);margin-top:1px;padding-left:15px">'+st.cnt+' tin '+label+'</div>'+
+      '</td>'+
+      /* Gia/m2 TB */
+      '<td style="padding:10px 12px;text-align:right">'+
+        (st.avgDon!=null?
+          '<div style="font-family:\'Space Mono\',monospace;font-size:13px;font-weight:700;color:'+col+'">'+st.avgDon.toFixed(1)+'</div>'+
+          '<div style="font-size:10px;color:var(--t3)">tr/m2</div>'
+        :'<span style="color:var(--t3)">-</span>')+
+      '</td>'+
+      /* Min Gia/m2 */
+      '<td style="padding:10px 12px;text-align:right">'+
+        (st.minDon!=null?
+          '<div style="font-family:\'Space Mono\',monospace;font-size:12px;color:#2dd4a0">'+st.minDon.toFixed(1)+'</div>'+
+          '<div style="font-size:10px;color:var(--t3)">tr/m2</div>'
+        :'<span style="color:var(--t3)">-</span>')+
+      '</td>'+
+      /* Max Gia/m2 */
+      '<td style="padding:10px 12px;text-align:right">'+
+        (st.maxDon!=null?
+          '<div style="font-family:\'Space Mono\',monospace;font-size:12px;color:#f05c5c">'+st.maxDon.toFixed(1)+'</div>'+
+          '<div style="font-size:10px;color:var(--t3)">tr/m2</div>'
+        :'<span style="color:var(--t3)">-</span>')+
+      '</td>'+
+      /* Range bar + Gia tong */
+      '<td style="padding:10px 16px;min-width:160px">'+
+        (st.minDon!=null && st.maxDon!=null ?
+          '<div style="position:relative;height:6px;background:var(--bg3);border-radius:6px;margin-bottom:4px">'+
+            '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#2dd4a0,'+col+',#f05c5c);border-radius:6px;opacity:.3"></div>'+
+            '<div style="position:absolute;left:'+barPct+'%;top:-3px;width:12px;height:12px;border-radius:50%;background:'+col+';transform:translateX(-50%);border:2px solid var(--bg2);box-shadow:0 0 4px '+col+'66"></div>'+
+          '</div>'+
+          '<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--t3)">'+
+            '<span style="color:#2dd4a0">'+st.minDon.toFixed(1)+'tr</span>'+
+            '<span style="color:'+col+'">&#9679; '+st.avgDon.toFixed(1)+'</span>'+
+            '<span style="color:#f05c5c">'+st.maxDon.toFixed(1)+'tr</span>'+
+          '</div>'
+        :'<span style="color:var(--t3);font-size:11px">Chua co du lieu</span>')+
+      '</td>'+
+      /* Gia tong TB */
+      '<td style="padding:10px 12px;text-align:right">'+
+        (st.avgGia!=null?
+          '<div style="font-family:\'Space Mono\',monospace;font-size:12px;color:var(--t1)">'+st.avgGia.toFixed(2)+'</div>'+
+          '<div style="font-size:10px;color:var(--t3)">ty TB</div>'+
+          (st.minGia!=null?'<div style="font-size:9px;color:var(--t3)">'+st.minGia.toFixed(2)+' - '+st.maxGia.toFixed(2)+' ty</div>':'')
+        :'<span style="color:var(--t3)">-</span>')+
+      '</td>'+
+      /* vs moc */
+      '<td style="padding:10px 12px;text-align:center">'+dHTML(p)+'</td>'+
+    '</tr>';
+  }
+
+  /* City total row */
+  var totalRow =
+    '<tr style="background:rgba(79,142,247,.06);border-top:1px solid var(--bd2)">'+
+    '<td style="padding:10px 12px"><div style="font-weight:700;font-size:12px;color:var(--ac)">Toan Thanh Pho</div><div style="font-size:10px;color:var(--t3)">'+allRows.length+' tin '+label+'</div></td>'+
+    '<td style="padding:10px 12px;text-align:right">'+(cityAvgDon!=null?'<div style="font-family:\'Space Mono\',monospace;font-size:13px;font-weight:700;color:var(--ac)">'+cityAvgDon.toFixed(1)+'</div><div style="font-size:10px;color:var(--t3)">tr/m2</div>':'<span style="color:var(--t3)">-</span>')+'</td>'+
+    '<td style="padding:10px 12px;text-align:right">'+(cityMinDon!=null?'<div style="font-family:\'Space Mono\',monospace;font-size:12px;color:#2dd4a0">'+cityMinDon.toFixed(1)+'</div><div style="font-size:10px;color:var(--t3)">tr/m2</div>':'<span style="color:var(--t3)">-</span>')+'</td>'+
+    '<td style="padding:10px 12px;text-align:right">'+(cityMaxDon!=null?'<div style="font-family:\'Space Mono\',monospace;font-size:12px;color:#f05c5c">'+cityMaxDon.toFixed(1)+'</div><div style="font-size:10px;color:var(--t3)">tr/m2</div>':'<span style="color:var(--t3)">-</span>')+'</td>'+
+    '<td style="padding:10px 16px"><span style="font-size:11px;color:var(--t3)">Dai gia toan TP</span></td>'+
+    '<td style="padding:10px 12px;text-align:right">'+(cityAvgGia!=null?'<div style="font-family:\'Space Mono\',monospace;font-size:12px;color:var(--t1)">'+cityAvgGia.toFixed(2)+'</div><div style="font-size:10px;color:var(--t3)">ty TB</div>':'<span style="color:var(--t3)">-</span>')+'</td>'+
+    '<td style="padding:10px 12px"></td>'+
+    '</tr>';
+
+  document.getElementById('dgrid').innerHTML =
+    '<div style="overflow-x:auto">'+
+    '<table style="width:100%;border-collapse:collapse;font-size:12px">'+
+    '<thead><tr style="border-bottom:1px solid var(--bd2)">'+
+      '<th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);white-space:nowrap">Khu vuc</th>'+
+      '<th style="padding:8px 12px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);white-space:nowrap">TB (tr/m2)</th>'+
+      '<th style="padding:8px 12px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#2dd4a0;white-space:nowrap">Thap nhat</th>'+
+      '<th style="padding:8px 12px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#f05c5c;white-space:nowrap">Cao nhat</th>'+
+      '<th style="padding:8px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3)">Phan bo gia</th>'+
+      '<th style="padding:8px 12px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);white-space:nowrap">Gia tong (ty)</th>'+
+      '<th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);white-space:nowrap">vs Moc</th>'+
+    '</tr></thead>'+
+    '<tbody>'+rows_h+totalRow+'</tbody>'+
+    '</table></div>';
+}
+
+function hexRgb(h){
+  var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  return r+','+g+','+b;
+}
+
+function toggleKV(kv){activeKV=activeKV===kv?'':kv;document.getElementById('fkv').value=activeKV;renderDC();renderTbl();}
+
+/* charts */
+var lineC,pieC;
+var DEF={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+var TT={tooltip:{backgroundColor:'#1e2535',titleColor:'#f0f2f8',bodyColor:'#8b92a8',borderColor:'rgba(255,255,255,.1)',borderWidth:1}};
+var LG={legend:{display:true,position:'bottom',labels:{color:'#8b92a8',font:{size:11},boxWidth:8,usePointStyle:true}}};
+var SC={x:{ticks:{color:'#555d74',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#555d74',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}}};
+
+function lineData(){
+  var m=document.getElementById('chartM').value;
+  var dateSet={};data.forEach(function(r){dateSet[r.ngay]=1;});
+  var dates=Object.keys(dateSet).sort(sdFn);
+  var datasets=[];
+  for(var k=0;k<KVS.length;k++){
+    var kv=KVS[k];var col=kcol(kv);
+    var pts=dates.map(function(d){
+      var vs=data.filter(function(r){return r.kv===kv&&r.ngay===d&&r[m]!=null;}).map(function(r){return r[m];});
+      return vs.length?parseFloat(avgArr(vs).toFixed(2)):null;
+    });
+    if(pts.some(function(v){return v!==null;})){
+      datasets.push({label:kname(kv),data:pts,borderColor:col,backgroundColor:col+'18',pointBackgroundColor:col,pointRadius:5,pointHoverRadius:7,borderWidth:2,tension:.35,spanGaps:true});
+    }
+  }
+  return{labels:dates,datasets:datasets};
+}
+
+function pieData(){
+  var m={};
+  data.forEach(function(r){m[r.loai]=(m[r.loai]||0)+1;});
+  var labs=Object.keys(m).map(function(k){return LNAME[k]||k;});
+  return{labels:labs,datasets:[{data:Object.values(m),backgroundColor:['#2dd4a0','#7c5cfc','#f0a843','#f07ab0'],borderWidth:0}]};
+}
+
+function initCharts(){
+  lineC=new Chart(document.getElementById('lineChart').getContext('2d'),{type:'line',data:lineData(),options:Object.assign({},DEF,{scales:SC,plugins:Object.assign({},LG,TT)})});
+  pieC=new Chart(document.getElementById('pieChart').getContext('2d'),{type:'doughnut',data:pieData(),options:Object.assign({},DEF,{cutout:'58%',plugins:Object.assign({},LG,TT)})});
+}
+
+function updateLine(){
+  lineC.data=lineData();lineC.update();
+  var m=document.getElementById('chartM').value;
+  document.getElementById('chartSub').textContent=m==='don'?'Gia/m2 TB (trieu) - moi phien nhap tin':'Gia tong TB (ty) - moi phien nhap tin';
+}
+
+/* table */
+function badgeH(l){return '<span class="badge b'+l+'">'+(LNAME[l]||l)+'</span>';}
+
+function populateDates(){
+  var sel=document.getElementById('fdt');var cur=sel.value;
+  var dateSet={};data.forEach(function(r){dateSet[r.ngay]=1;});
+  var dates=Object.keys(dateSet).sort(sdFn).reverse();
+  var h='<option value="">Tat ca ngay</option>';
+  for(var i=0;i<dates.length;i++)h+='<option value="'+dates[i]+'"'+(dates[i]===cur?' selected':'')+'>'+dates[i]+'</option>';
+  sel.innerHTML=h;
+}
+
+function renderTbl(){
+  var q=document.getElementById('sq').value.toLowerCase();
+  var fk=document.getElementById('fkv').value;
+  var fl=document.getElementById('flo').value;
+  var fd=document.getElementById('fdt').value;
+  var fs=document.getElementById('fsrt').value;
+  var rows=data.filter(function(r){
+    var t=(r.vt+' '+r.gc+' '+r.lh).toLowerCase();
+    return(!q||t.indexOf(q)>=0)&&(!fk||r.kv===fk)&&(!fl||r.loai===fl)&&(!fd||r.ngay===fd);
+  });
+  rows.sort(function(a,b){
+    if(fs==='gia_asc')return(a.gia!=null?a.gia:999)-(b.gia!=null?b.gia:999);
+    if(fs==='gia_desc')return(b.gia!=null?b.gia:-1)-(a.gia!=null?a.gia:-1);
+    if(fs==='don_asc')return(a.don!=null?a.don:999)-(b.don!=null?b.don:999);
+    return toISO(b.ngay)<toISO(a.ngay)?-1:toISO(b.ngay)>toISO(a.ngay)?1:0;
+  });
+  document.getElementById('tblCount').textContent='Hien thi '+rows.length+' / '+data.length+' tin';
+  var dateSet={};data.forEach(function(r){dateSet[r.ngay]=1;});
+  var latestDate=Object.keys(dateSet).sort(sdFn).pop();
+  var tbody=document.getElementById('tbody');
+  var empty=document.getElementById('emptyMsg');
+  if(!rows.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  var h='';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];var col=kcol(r.kv);var origIdx=data.indexOf(r);
+    h+='<tr>'+
+      '<td style="color:var(--t3);font-family:\'Space Mono\',monospace;font-size:11px">'+(i+1)+'</td>'+
+      '<td><span style="display:inline-flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:'+col+';display:inline-block;flex-shrink:0"></span>'+kname(r.kv)+'</span></td>'+
+      '<td>'+badgeH(r.loai)+'</td>'+
+      '<td title="'+r.vt+'">'+r.vt+(r.ngay===latestDate?'<span class="ntag">MOI</span>':'')+'</td>'+
+      '<td style="font-family:\'Space Mono\',monospace;color:var(--t2)">'+(r.dt!=null?r.dt:'—')+'</td>'+
+      '<td><span class="pv" style="color:#4f8ef7">'+(r.gia!=null?r.gia.toFixed(2)+' ty':'—')+'</span></td>'+
+      '<td><span class="pv" style="color:#f0a843">'+(r.don!=null?r.don.toFixed(1)+' tr':'—')+'</span></td>'+
+      '<td style="color:var(--t3);font-family:\'Space Mono\',monospace;font-size:11px">'+r.ngay+'</td>'+
+      '<td title="'+r.gc+'" style="color:var(--t2)">'+r.gc+'</td>'+
+      '<td><button onclick="delRow('+origIdx+')" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:12px;padding:2px 3px">x</button></td>'+
+    '</tr>';
+  }
+  tbody.innerHTML=h;
+}
+
+function delRow(i){if(!confirm('Xoa tin nay?'))return;data.splice(i,1);renderAll();}
+
+/* modal */
+function openModal(){document.getElementById('modalBg').className='modal-bg open';}
+function closeModal(){document.getElementById('modalBg').className='modal-bg';}
+function saveRow(){
+  var dt=parseFloat(document.getElementById('mdt').value)||null;
+  var gia=parseFloat(document.getElementById('mgia').value)||null;
+  var don=gia&&dt?parseFloat(((gia*1000)/dt).toFixed(1)):null;
+  var nd=document.getElementById('mngay').value;
+  var ngay=nd?nd.split('-').reverse().join('/'):todayStr();
+  data.push({id:uid++,ngay:ngay,kv:document.getElementById('mkv').value,vt:document.getElementById('mvt').value,loai:document.getElementById('mlo').value,dt:dt,gia:gia,don:don,lh:document.getElementById('mlh').value,gc:document.getElementById('mgc').value});
+  ['mvt','mdt','mgia','mlh','mgc'].forEach(function(id){document.getElementById(id).value='';});
+  closeModal();renderAll();showToast('Da them tin moi');
+}
+
+/* export */
+function exportHTML(){
+  var src=document.documentElement.outerHTML;
+  var dataStr=JSON.stringify(data);
+  var snapStr=JSON.stringify(snapshots);
+  var uidStr=String(uid);
+  src=src.replace(/var RAW = \[[\s\S]*?\];[\s\S]*?var data = RAW\.map[^;]+;/,
+    'var RAW = [];\nvar data = '+dataStr+';');
+  src=src.replace('var snapshots = [];','var snapshots = '+snapStr+';');
+  src=src.replace('var uid = 54;','var uid = '+uidStr+';');
+  var blob=new Blob([src],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  var d=todayStr().replace(/\//g,'-');
+  a.download='BDS_DaNang_'+d+'.html';
+  a.click();
+  showToast('Da luu BDS_DaNang_'+d+'.html');
+}
+
+/* toast */
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(function(){t.className='toast';},3200);}
+
+/* render all */
+function renderAll(){populateDates();renderStats();renderDC();renderSnaps();updateLine();pieC.data=pieData();pieC.update();renderTbl();}
+
+/* init */
+window.onload = function(){
+  document.getElementById('todayTag').textContent=todayStr();
+  document.getElementById('mngay').value=new Date().toISOString().slice(0,10);
+  populateDates();renderStats();renderDC();renderSnaps();initCharts();renderTbl();setCmp('first');
+};
+</script>
+</body>
+</html>
